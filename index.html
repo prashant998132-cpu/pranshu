@@ -1,0 +1,532 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo/Video Dress Changer App</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .editor-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .canvas-container {
+            width: 100%;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        #editor-canvas {
+            width: 100% !important;
+            height: auto !important;
+            max-height: 500px;
+        }
+        
+        .controls-section {
+            flex: 0 0 300px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-group h3 {
+            margin-bottom: 10px;
+            color: #555;
+            font-size: 16px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .control-btn:hover {
+            background: linear-gradient(135deg, #e0e5ef 0%, #b8c2d9 100%);
+        }
+        
+        .active-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .slider-container {
+            margin-top: 10px;
+        }
+        
+        .slider-container label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+        }
+        
+        .preview-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .preview-img {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .preview-img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .action-btns {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .secondary-btn {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .preview-gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            z-index: 10;
+            display: none;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Outfit & Background Changer</h1>
+        
+        <div class="app-header">
+            <button class="upload-btn" id="upload-btn">Upload Photo/Video</button>
+            <input type="file" id="file-input" accept="image/*,video/*" style="display: none;">
+        </div>
+        
+        <div class="main-content">
+            <div class="editor-section">
+                <div class="canvas-container">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                    <canvas id="editor-canvas"></canvas>
+                </div>
+                
+                <div class="action-btns">
+                    <button class="action-btn secondary-btn" id="undo-btn">Undo</button>
+                    <button class="action-btn" id="save-btn">Save Changes</button>
+                    <button class="action-btn secondary-btn" id="clear-btn">Clear</button>
+                </div>
+            </div>
+            
+            <div class="controls-section">
+                <div class="control-group">
+                    <h3>Edit Mode</h3>
+                    <div class="btn-group">
+                        <button class="control-btn active-btn" id="mode-dress">Change Dress</button>
+                        <button class="control-btn" id="mode-bg">Change Background</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>Dress Styles</h3>
+                    <div class="preview-gallery" id="dress-styles">
+                        <img src="https://via.placeholder.com/100/ff0000/ffffff?text=Red" class="preview-img" data-color="#ff0000">
+                        <img src="https://via.placeholder.com/100/00ff00/ffffff?text=Green" class="preview-img" data-color="#00ff00">
+                        <img src="https://via.placeholder.com/100/0000ff/ffffff?text=Blue" class="preview-img" data-color="#0000ff">
+                        <img src="https://via.placeholder.com/100/ffff00/000000?text=Yellow" class="preview-img" data-color="#ffff00">
+                        <img src="https://via.placeholder.com/100/ff00ff/ffffff?text=Pink" class="preview-img" data-color="#ff00ff">
+                        <img src="https://via.placeholder.com/100/00ffff/000000?text=Cyan" class="preview-img" data-color="#00ffff">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>Backgrounds</h3>
+                    <div class="preview-gallery" id="backgrounds">
+                        <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&h=80" class="preview-img" data-bg="beach">
+                        <img src="https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&h=80" class="preview-img" data-bg="street">
+                        <img src="https://images.unsplash.com/photo-1529310399831-ed472b81d589?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&h=80" class="preview-img" data-bg="party">
+                        <img src="https://images.unsplash.com/photo-1519046904884-53103b34b206?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&h=80" class="preview-img" data-bg="ocean">
+                        <img src="https://images.unsplash.com/photo-1566438480900-0609be27a4be?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&h=80" class="preview-img" data-bg="mountain">
+                        <img src="https://images.unsplash.com/photo-1525278070609-adaae930b6ef?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&h=80" class="preview-img" data-bg="studio">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>Adjustments</h3>
+                    <div class="slider-container">
+                        <label for="brightness-slider">Brightness</label>
+                        <input type="range" id="brightness-slider" min="0" max="200" value="100">
+                    </div>
+                    <div class="slider-container">
+                        <label for="contrast-slider">Contrast</label>
+                        <input type="range" id="contrast-slider" min="0" max="200" value="100">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize canvas
+            const canvas = new fabric.Canvas('editor-canvas');
+            let originalImage = null;
+            let dressSelection = null;
+            let editMode = 'dress'; // 'dress' or 'bg'
+            
+            // UI elements
+            const fileInput = document.getElementById('file-input');
+            const uploadBtn = document.getElementById('upload-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const undoBtn = document.getElementById('undo-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const modeDressBtn = document.getElementById('mode-dress');
+            const modeBgBtn = document.getElementById('mode-bg');
+            const brightnessSlider = document.getElementById('brightness-slider');
+            const contrastSlider = document.getElementById('contrast-slider');
+            const loadingDiv = document.querySelector('.loading');
+            
+            // Event listeners
+            uploadBtn.addEventListener('click', () => fileInput.click());
+            
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                loadingDiv.style.display = 'flex';
+                
+                if (file.type.startsWith('image/')) {
+                    loadImage(file);
+                } else if (file.type.startsWith('video/')) {
+                    loadVideo(file);
+                }
+            });
+            
+            modeDressBtn.addEventListener('click', function() {
+                editMode = 'dress';
+                modeDressBtn.classList.add('active-btn');
+                modeBgBtn.classList.remove('active-btn');
+            });
+            
+            modeBgBtn.addEventListener('click', function() {
+                editMode = 'bg';
+                modeBgBtn.classList.add('active-btn');
+                modeDressBtn.classList.remove('active-btn');
+            });
+            
+            // Dress style selection
+            document.querySelectorAll('#dress-styles .preview-img').forEach(img => {
+                img.addEventListener('click', function() {
+                    if (editMode === 'dress' && dressSelection) {
+                        // Change color of selected dress area
+                        dressSelection.set('fill', this.getAttribute('data-color'));
+                        canvas.renderAll();
+                    }
+                });
+            });
+            
+            // Background selection
+            document.querySelectorAll('#backgrounds .preview-img').forEach(img => {
+                img.addEventListener('click', function() {
+                    if (editMode === 'bg' && originalImage) {
+                        // Create a new background image
+                        const bgUrl = this.src;
+                        fabric.Image.fromURL(bgUrl, function(bgImg) {
+                            // Scale background to fit canvas
+                            bgImg.scaleToWidth(canvas.width);
+                            if (bgImg.height < canvas.height) {
+                                bgImg.scaleToHeight(canvas.height);
+                            }
+                            
+                            // Place original image on top
+                            canvas.setBackgroundImage(bgImg, canvas.renderAll.bind(canvas), {
+                                originX: 'left',
+                                originY: 'top',
+                                left: 0,
+                                top: 0
+                            });
+                            
+                            if (originalImage.type === 'image') {
+                                canvas.add(originalImage.obj);
+                                canvas.bringToFront(originalImage.obj);
+                            }
+                        });
+                    }
+                });
+            });
+            
+            // Brightness/Contrast adjustments
+            brightnessSlider.addEventListener('input', updateFilters);
+            contrastSlider.addEventListener('input', updateFilters);
+            
+            function updateFilters() {
+                if (originalImage && originalImage.type === 'image') {
+                    const brightness = parseInt(brightnessSlider.value) - 100;
+                    const contrast = parseInt(contrastSlider.value) - 100;
+                    
+                    originalImage.obj.filters = [
+                        new fabric.Image.filters.Brightness({ brightness: brightness / 100 }),
+                        new fabric.Image.filters.Contrast({ contrast: contrast / 100 })
+                    ];
+                    originalImage.obj.applyFilters();
+                    canvas.renderAll();
+                }
+            }
+            
+            // Undo functionality
+            undoBtn.addEventListener('click', function() {
+                // Simple undo for this demo - reload original image
+                if (originalImage) {
+                    if (originalImage.type === 'image') {
+                        canvas.clear();
+                        canvas.add(originalImage.obj);
+                        canvas.renderAll();
+                    }
+                }
+            });
+            
+            // Clear canvas
+            clearBtn.addEventListener('click', function() {
+                canvas.clear();
+                originalImage = null;
+            });
+            
+            // Save image
+            saveBtn.addEventListener('click', function() {
+                if (originalImage) {
+                    const link = document.createElement('a');
+                    link.download = 'edited-image.png';
+                    link.href = canvas.toDataURL({
+                        format: 'png',
+                        quality: 0.8
+                    });
+                    link.click();
+                }
+            });
+            
+            // Load image file
+            function loadImage(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgUrl = e.target.result;
+                    fabric.Image.fromURL(imgUrl, function(img) {
+                        canvas.setWidth(img.width);
+                        canvas.setHeight(img.height);
+                        canvas.add(img);
+                        
+                        originalImage = {
+                            type: 'image',
+                            obj: img,
+                            url: imgUrl
+                        };
+                        
+                        // Add selection handler for dress editing
+                        img.on('selected', function() {
+                            if (editMode === 'dress') {
+                                dressSelection = img;
+                            }
+                        });
+                        
+                        loadingDiv.style.display = 'none';
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            // Load video file (simplified - for demo we just show first frame)
+            function loadVideo(file) {
+                const videoUrl = URL.createObjectURL(file);
+                const video = document.createElement('video');
+                
+                video.onloadeddata = function() {
+                    // Set canvas dimensions
+                    canvas.setWidth(video.videoWidth);
+                    canvas.setHeight(video.videoHeight);
+                    
+                    // Seek to first frame
+                    video.currentTime = 0;
+                };
+                
+                video.onseeked = function() {
+                    // Capture first frame as image
+                    const canvasTemp = document.createElement('canvas');
+                    canvasTemp.width = video.videoWidth;
+                    canvasTemp.height = video.videoHeight;
+                    const ctx = canvasTemp.getContext('2d');
+                    ctx.drawImage(video, 0, 0);
+                    
+                    // Create fabric image
+                    fabric.Image.fromURL(canvasTemp.toDataURL(), function(img) {
+                        canvas.add(img);
+                        
+                        originalImage = {
+                            type: 'video',
+                            obj: img,
+                            url: videoUrl,
+                            video: video
+                        };
+                        
+                        loadingDiv.style.display = 'none';
+                    });
+                };
+                
+                video.src = videoUrl;
+            }
+            
+            // Setup canvas selection handling
+            canvas.on('mouse:down', function(options) {
+                if (options.target && editMode === 'dress') {
+                    dressSelection = options.target;
+                }
+            });
+            
+            // Set default canvas size
+            canvas.setWidth(500);
+            canvas.setHeight(500);
+        });
+    </script>
+</body>
+</html>
